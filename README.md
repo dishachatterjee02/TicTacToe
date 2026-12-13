@@ -1,0 +1,19 @@
+# Tic Tac Toe — Play with a friend
+
+A no-build, static Tic Tac Toe game made with HTML, CSS, and JavaScript. Two players connect directly in their browsers with PeerJS, so you can host the site on GitHub Pages without running your own game server.
+
+The session scoreboard tracks each player's wins and draws. Scores are shared with both players and remain through rematches in the same room.
+
+## Play locally
+
+Open `index.html` in a browser. For online play, both players need internet access and the PeerJS service must be reachable.
+
+## Publish on GitHub Pages
+
+1. Push `index.html`, `style.css`, and `script.js` to a GitHub repository.
+2. In the repository, open **Settings → Pages**.
+3. Choose the branch and folder containing `index.html`, then save.
+4. Open the published site and select **Create a game**. Keep that page open while your friend joins; closing or refreshing it ends the room.
+5. Copy the invite link and send it to your friend. They open it and select **Join**, or enter the room code shown on your screen. The **Join** field also accepts the full invite link.
+
+The site loads PeerJS from jsDelivr and uses the public PeerJS signaling service to establish a WebRTC connection. Gameplay is sent directly between the two browsers. The public signaling service and external CDN are dependencies; GitHub Pages itself does not provide multiplayer connections or relay servers.

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Challenge a friend to a game of Tic Tac Toe online.">
+  <title>Tic Tac Toe — Play with a friend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Tic Tac Toe home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>tic<span class="brand-accent">tac</span>toe</span>
+      </a>
+      <span class="online-label"><span class="online-dot"></span> ONLINE DUEL</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">A CLASSIC, TOGETHER</p>
+      <h1>Make your <span>move.</span></h1>
+      <p class="intro-copy">A little friendly rivalry is always a good idea.</p>
+    </section>
+
+    <section class="game-card" aria-label="Tic Tac Toe game">
+      <div class="game-top">
+        <div class="players">
+          <div class="player active" id="player-x">
+            <span class="player-symbol symbol-x">×</span>
+            <span class="player-info"><strong id="x-name">You</strong><small id="x-label">Player X</small></span>
+            <span class="turn-indicator" aria-hidden="true"></span>
+          </div>
+          <span class="versus">VS</span>
+          <div class="player" id="player-o">
+            <span class="player-symbol symbol-o">○</span>
+            <span class="player-info"><strong id="opponent-name">Friend</strong><small id="o-label">Player O</small></span>
+            <span class="turn-indicator" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="status" id="game-status" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-text">Create a game or join a friend</span>
+        </div>
+      </div>
+
+      <div class="board" id="board" role="grid" aria-label="Tic Tac Toe board">
+        <button class="cell" type="button" role="gridcell" data-index="0" aria-label="Top left, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="1" aria-label="Top center, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="2" aria-label="Top right, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="3" aria-label="Middle left, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="4" aria-label="Center, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="5" aria-label="Middle right, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="6" aria-label="Bottom left, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="7" aria-label="Bottom center, empty"></button>
+        <button class="cell" type="button" role="gridcell" data-index="8" aria-label="Bottom right, empty"></button>
+      </div>
+
+      <div class="game-sidebar">
+        <div class="session-stats" aria-label="Session results" aria-live="polite">
+          <div class="stat-item">
+            <strong id="you-wins">0</strong>
+            <span>YOU</span>
+          </div>
+          <div class="stat-item">
+            <strong id="friend-wins">0</strong>
+            <span>FRIEND</span>
+          </div>
+          <div class="stat-item">
+            <strong id="draw-count">0</strong>
+            <span>DRAWS</span>
+          </div>
+        </div>
+        <div class="game-actions">
+          <button class="button button-quiet" id="reset-button" type="button" disabled>
+            <span aria-hidden="true">↻</span> New round
+          </button>
+          <span class="round-label" id="round-label">ROUND 01</span>
+        </div>
+
+        <div class="connect-panel" id="connect-panel">
+          <div class="connect-divider"><span>PLAY ONLINE</span></div>
+          <div class="connect-actions">
+            <button class="button button-primary" id="create-button" type="button">
+              <span aria-hidden="true">＋</span> Create a game
+            </button>
+            <div class="join-row">
+              <label class="sr-only" for="room-input">Friend's room code or invite link</label>
+              <input id="room-input" type="text" placeholder="Enter room code or paste invite link" autocomplete="off" spellcheck="false">
+              <button class="button button-secondary" id="join-button" type="button">Join</button>
+            </div>
+          </div>
+          <div class="invite-box" id="invite-box" hidden>
+            <div>
+              <span class="invite-caption">YOUR ROOM CODE</span>
+              <strong id="room-code"></strong>
+            </div>
+            <button class="button button-copy" id="copy-button" type="button">Copy invite link</button>
+          </div>
+        </div>
+        <p class="connection-note" id="connection-note">Both players need an internet connection to play.</p>
+      </div>
+    </section>
+
+    <footer>TAKE TURNS. HAVE FUN. <span aria-hidden="true">✦</span></footer>
+  </main>
+</body>
+</html>
