@@ -400,7 +400,7 @@
   const inviteId = new URLSearchParams(window.location.search).get("join");
   if (inviteId) {
     roomInput.value = inviteId;
-    roomInput.focus();
+    joinGame();
   }
   render();
 })();

@@ -14,6 +14,6 @@ Open `index.html` in a browser. For online play, both players need internet acce
 2. In the repository, open **Settings → Pages**.
 3. Choose the branch and folder containing `index.html`, then save.
 4. Open the published site and select **Create a game**. Keep the host page open while your friend joins. Mobile browsers may pause it in the background; when you return, wait for the room to reconnect before your friend retries the invite. Closing or refreshing the host page ends the room.
-5. Copy the invite link and send it to your friend. They open it and select **Join**, or enter the room code shown on your screen. The **Join** field also accepts the full invite link.
+5. Copy the invite link and send it to your friend. Opening the link automatically starts joining your room. They can also enter the room code or paste the full invite link into the **Join** field.
 
 The site loads PeerJS from jsDelivr and uses the public PeerJS signaling service to establish a WebRTC connection. Gameplay is sent directly between the two browsers. The public signaling service and external CDN are dependencies; GitHub Pages itself does not provide multiplayer connections or relay servers.
