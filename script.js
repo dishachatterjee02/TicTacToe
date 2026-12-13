@@ -26,6 +26,9 @@
 
   let peer;
   let connection;
+  let roomReady = false;
+  let reconnectTimer = null;
+  let reconnectDelay = 1000;
   let role = null;
   let symbol = null;
   let board = Array(9).fill("");
@@ -142,9 +145,48 @@
     render();
   }
 
+  function scheduleRoomReconnect() {
+    if (role !== "host" || !roomReady || !peer || peer.destroyed || !peer.disconnected ||
+        document.visibilityState !== "visible" || reconnectTimer) {
+      return;
+    }
+
+    if (!connection?.open) {
+      setStatus("Reconnecting to the room service...");
+    }
+    const delay = reconnectDelay;
+    reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+    reconnectTimer = window.setTimeout(() => {
+      reconnectTimer = null;
+      if (roomReady && peer && !peer.destroyed && peer.disconnected) {
+        peer.reconnect();
+      }
+    }, delay);
+  }
+
+  function abandonHostRoom(message) {
+    roomReady = false;
+    if (reconnectTimer) {
+      window.clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    connection = null;
+    if (peer && !peer.destroyed) peer.destroy();
+    peer = null;
+    inviteBox.hidden = true;
+    roomCode.textContent = "";
+    createButton.disabled = false;
+    joinButton.disabled = false;
+    roomInput.disabled = false;
+    connectionNote.textContent = "Create a new room and share its fresh invite link.";
+    render();
+    setStatus(message, "error");
+  }
+
   function handleConnection(conn) {
     connection = conn;
     conn.on("open", () => {
+      if (connection !== conn) return;
       showConnected();
       if (role === "host") {
         sendState();
@@ -155,6 +197,7 @@
       }
     });
     conn.on("data", (message) => {
+      if (connection !== conn) return;
       if (!message || typeof message !== "object") return;
       if (role === "host" && message.type === "move") {
         applyMove(message.index, "O");
@@ -169,6 +212,8 @@
       }
     });
     conn.on("close", () => {
+      if (connection !== conn) return;
+      connection = null;
       connectionNote.textContent = "Your friend disconnected. Create a new room to play again.";
       setStatus("Connection lost.", "error");
       render();
@@ -185,14 +230,44 @@
     }
     role = "host";
     symbol = "X";
+    board = Array(9).fill("");
+    scores = { X: 0, O: 0, draws: 0 };
+    turn = "X";
+    round = 1;
+    finished = false;
+    pendingMove = false;
+    connection = null;
+    xPlayerName.textContent = "You";
+    opponentName.textContent = "Friend";
+    roomCode.textContent = "";
+    inviteBox.hidden = true;
+    render();
     setStatus("Creating your room...");
     createButton.disabled = true;
+    roomReady = false;
+    reconnectDelay = 1000;
     peer = new Peer();
     peer.on("open", (id) => {
+      const reconnecting = roomReady;
+      roomReady = true;
+      reconnectDelay = 1000;
+      if (reconnectTimer) {
+        window.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
       roomCode.textContent = id;
       inviteBox.hidden = false;
-      setStatus("Room ready. Share the invite link with your friend.");
-      connectionNote.textContent = "Keep this page open while your friend joins. You are X and go first.";
+      if (!reconnecting || !connection?.open) {
+        setStatus(reconnecting ? "Room reconnected. Your invite link is active again." : "Room ready. Share the invite link with your friend.");
+        connectionNote.textContent = "Keep this page open while your friend joins. You are X and go first.";
+      }
+    });
+    peer.on("disconnected", () => {
+      if (!roomReady) return;
+      if (!connection?.open) {
+        setStatus("Room connection paused. Reconnecting when this page is active...");
+      }
+      scheduleRoomReconnect();
     });
     peer.on("connection", (conn) => {
       if (connection?.open) {
@@ -202,6 +277,18 @@
       handleConnection(conn);
     });
     peer.on("error", (error) => {
+      if (role === "host" && roomReady) {
+        if (error.type === "network" || error.type === "server-error" ||
+            error.type === "socket-error" || error.type === "socket-closed") {
+          if (!connection?.open) {
+            setStatus("Room connection interrupted. Reconnecting...");
+          }
+          scheduleRoomReconnect();
+          return;
+        }
+        abandonHostRoom("The room could not reconnect. Create a new room and share its fresh link.");
+        return;
+      }
       if (error.type === "unavailable-id") {
         setStatus("Could not create a room. Please try again.", "error");
       } else if (error.type === "network" || error.type === "server-error") {
@@ -253,6 +340,11 @@
       render();
     });
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") scheduleRoomReconnect();
+  });
+  window.addEventListener("online", scheduleRoomReconnect);
 
   function startNewRound() {
     board = Array(9).fill("");
