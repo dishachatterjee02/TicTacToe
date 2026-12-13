@@ -2,7 +2,7 @@
 
 A no-build, static Tic Tac Toe game made with HTML, CSS, and JavaScript. Two players connect directly in their browsers with PeerJS, so you can host the site on GitHub Pages without running your own game server.
 
-The session scoreboard tracks each player's wins and draws. Scores are shared with both players and remain through rematches in the same room.
+The session scoreboard tracks each player's wins and draws. Scores are shared with both players and remain through rematches in the same room. The first move alternates between players each round.
 
 ## Play locally
 

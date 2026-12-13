@@ -348,8 +348,8 @@
 
   function startNewRound() {
     board = Array(9).fill("");
-    turn = "X";
     round += 1;
+    turn = round % 2 === 0 ? "O" : "X";
     finished = false;
     pendingMove = false;
     sendState();
